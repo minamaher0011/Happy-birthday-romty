@@ -1,0 +1,356 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Happy Birthday Roma ❤️</title>
+    <script src="https://cdn.jsdelivr.net/npm/canvas-confetti@1.5.1/dist/confetti.browser.min.js"></script>
+    <style>
+        * { box-sizing: border-box; margin: 0; padding: 0; font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; user-select: none; }
+        body { 
+            background: linear-gradient(135deg, #1e1e2f 0%, #2a2a40 100%); 
+            color: #fff; 
+            min-height: 100vh; 
+            display: flex; 
+            justify-content: center; 
+            align-items: center; 
+            padding: 15px; 
+            overflow-x: hidden; 
+        }
+        .container { width: 100%; max-width: 480px; margin: 0 auto; }
+        
+        .card-sister { 
+            background: rgba(255, 255, 255, 0.08); 
+            border-radius: 28px; 
+            padding: 25px 20px; 
+            margin-bottom: 15px; 
+            border: 1px solid rgba(255, 255, 255, 0.18); 
+            box-shadow: 0 20px 40px rgba(0, 0, 0, 0.4); 
+            text-align: center; 
+            backdrop-filter: blur(12px); 
+            position: relative; 
+        }
+        
+        .title-sister { 
+            font-size: 1.35rem; 
+            background: linear-gradient(45deg, #f39c12, #f1c40f, #e74c3c); 
+            -webkit-background-clip: text; 
+            -webkit-text-fill-color: transparent; 
+            margin-bottom: 12px; 
+            font-weight: 800; 
+            line-height: 1.4; 
+        }
+        
+        .sub-text { color: #d1d8e0; font-size: 0.9rem; line-height: 1.6; margin-bottom: 15px; }
+        .app-input { width: 100%; padding: 14px; margin: 10px 0; border-radius: 16px; border: 1px solid rgba(255, 255, 255, 0.2); background: rgba(255, 255, 255, 0.12); color: #fff; font-size: 0.95rem; outline: none; text-align: center; }
+        
+        .btn-sister { 
+            width: 100%; 
+            padding: 15px; 
+            margin-top: 10px; 
+            border-radius: 16px; 
+            border: none; 
+            background: linear-gradient(45deg, #e67e22, #e74c3c); 
+            color: white; 
+            font-size: 1rem; 
+            font-weight: bold; 
+            cursor: pointer; 
+            box-shadow: 0 6px 20px rgba(230, 126, 34, 0.4); 
+            transition: all 0.2s ease; 
+        }
+        .btn-sister:active { transform: scale(0.97); }
+        
+        .page { display: none; animation: slideUp 0.4s ease forwards; }
+        .page.active { display: block; }
+        .error-msg { color: #ff6b6b; font-size: 0.85rem; margin-top: 8px; display: none; font-weight: bold; animation: shake 0.3s ease-in-out; }
+        
+        .timer-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 12px; margin-top: 15px; }
+        .time-box { background: rgba(255, 255, 255, 0.06); padding: 14px; border-radius: 18px; border: 1px solid rgba(255, 255, 255, 0.1); }
+        .time-num { font-size: 1.4rem; font-weight: bold; color: #f1c40f; }
+        .time-label { font-size: 0.8rem; color: #a5b1c2; }
+        
+        /* Video Player Styling */
+        .video-container { 
+            width: 100%; 
+            border-radius: 20px; 
+            overflow: hidden; 
+            border: 2px solid rgba(241, 196, 15, 0.4); 
+            box-shadow: 0 10px 25px rgba(0,0,0,0.5);
+            margin-top: 10px;
+            background: #000;
+        }
+        .video-container video { 
+            width: 100%; 
+            max-height: 350px; 
+            display: block; 
+            outline: none; 
+        }
+
+        .question-step { display: none; }
+        .question-step.active { display: block; }
+        .answer-textarea { width: 100%; height: 95px; padding: 12px; border-radius: 16px; border: 1px solid rgba(255,255,255,0.2); background: rgba(255,255,255,0.1); color: #fff; resize: none; text-align: right; margin-bottom: 10px; outline: none; font-size: 0.9rem; }
+        
+        .scratch-container { position: relative; width: 100%; min-height: 200px; margin-top: 15px; border-radius: 20px; overflow: hidden; background: rgba(255, 255, 255, 0.05); border: 1px dashed rgba(241, 196, 15, 0.5); display: flex; justify-content: center; align-items: center; padding: 20px; }
+        .secret-message { font-size: 1.1rem; line-height: 1.8; color: #f1c40f; font-weight: bold; text-align: center; white-space: pre-line; }
+        #scratch-canvas { position: absolute; top: 0; left: 0; width: 100%; height: 100%; cursor: pointer; touch-action: none; }
+        
+        .nav-bar { display: flex; gap: 10px; margin-top: 15px; }
+        .btn-nav { flex: 1; padding: 12px; border-radius: 15px; border: 1px solid rgba(255, 255, 255, 0.2); background: rgba(255, 255, 255, 0.1); color: white; font-weight: bold; cursor: pointer; }
+        
+        @keyframes shake { 0%, 100% { transform: translateX(0); } 20%, 60% { transform: translateX(-5px); } 40%, 80% { transform: translateX(5px); } }
+        @keyframes slideUp { from { opacity: 0; transform: translateY(15px); } to { opacity: 1; transform: translateY(0); } }
+    </style>
+</head>
+<body>
+
+    <!-- 🎵 مشغل الصوت الخفي (اختياري) -->
+    <audio id="bg-music" loop src="song.mp3"></audio>
+
+    <div class="container">
+        <!-- 🔒 1. شاشة الدخول المبسطة -->
+        <div id="login-page" class="page active">
+            <div class="card-sister">
+                <div style="font-size: 3.5rem; margin-bottom: 10px;">👑</div>
+                <h2 class="title-sister">هديتك يا روما.. نورتي الموقع! 👑</h2>
+                <p class="sub-text">اكتبي اسم الدلع بتاعك الأول عشان تقدري تدخلي وتشوفي الهدايا 👇</p>
+                <input type="text" id="username" class="app-input" placeholder="اكتبي اسمك هنا يا قمري..." autocomplete="off">
+                <div id="error-msg" class="error-msg">رايحة فين من غير ما تكتبي اسمك؟ اكتبي اسمك الأول! 🧐❌</div>
+                <button id="login-btn" class="btn-sister">دخول للمفاجأة 🚀</button>
+            </div>
+        </div>
+
+        <!-- 🏠 2. الصفحة الأولى: العداد والمقدمة -->
+        <div id="page-1" class="page">
+            <div class="card-sister">
+                <h1 class="title-sister">كل سنة وانت طيبة يا أحلى وأطيب أخت في الدنيا ❤️🎉</h1>
+                <p class="sub-text">أختي وسندي والطف حاجة في البيت، حبيت أعملك المفاجأة دي عشان افرحك بطريقة مختلفة شوية 🤝✨</p>
+            </div>
+            <div class="card-sister">
+                <h3 style="color: #f1c40f; font-size: 0.95rem;">⏳ منوّرة حياتنا ومغلبانا معاكي بقالك:</h3>
+                <div class="timer-grid">
+                    <div class="time-box"><div class="time-num" id="days-count">0</div><div class="time-label">يوم</div></div>
+                    <div class="time-box"><div class="time-num" id="hours-count">0</div><div class="time-label">ساعة</div></div>
+                    <div class="time-box"><div class="time-num" id="mins-count">0</div><div class="time-label">دقيقة</div></div>
+                    <div class="time-box"><div class="time-num" id="secs-count" style="color: #e74c3c;">0</div><div class="time-label">ثانية ✨</div></div>
+                </div>
+            </div>
+            <div class="card-sister"><button class="btn-sister" onclick="triggerConfetti()">خدي شوية بلالين هنا🎊</button></div>
+            <button class="btn-sister" onclick="goToPage('page-2')">يلا بسرعه خشي ع الصفحه اللي بعدها ➔</button>
+        </div>
+
+        <!-- 🎬 3. الصفحة الثانية: فيديو الذكريات -->
+        <div id="page-2" class="page">
+            <div class="card-sister">
+                <h2 class="title-sister">فيديو الذكريات مع روما 🎬❤️</h2>
+                <p class="sub-text">شغلي الفيديو وشوفي الذكريات الحلوة ✨</p>
+                
+                <div class="video-container">
+                    <video id="main-video" controls playsinline preload="metadata">
+                        <source src="video.mp4" type="video/mp4">
+                        متصفحك لا يدعم تشغيل الفيديو.
+                    </video>
+                </div>
+            </div>
+            <div class="nav-bar">
+                <button class="btn-nav" onclick="goToPage('page-1')">السابق ↩</button>
+                <button class="btn-nav" onclick="goToPage('page-3')">التالي ➔</button>
+            </div>
+        </div>
+
+        <!-- ❓ 4. الصفحة الثالثة: الأسئلة -->
+        <div id="page-3" class="page">
+            <div class="card-sister">
+                <h2 class="title-sister">اختبار سريع لروما 🤫</h2>
+                <p class="sub-text">جاوبي بصراحة عشان هشوف إجاباتك كلها ونشوف مين أكتر حد فاهم التاني! 😂❤️</p>
+
+                <div class="question-step active" id="step-1">
+                    <div style="color: #f1c40f; margin-bottom: 12px; font-size: 0.95rem;">❓ السؤال 1: إيه أكثر أكلة بحبها أو دايماً بطلبها منك؟ 🍕</div>
+                    <textarea class="answer-textarea" id="ans-1" placeholder="اكتبي الإجابة هنا..."></textarea>
+                    <button class="btn-sister" onclick="nextQuestion(2)">السؤال اللي بعده ➔</button>
+                </div>
+                <div class="question-step" id="step-2">
+                    <div style="color: #f1c40f; margin-bottom: 12px; font-size: 0.95rem;">❓ السؤال 2: افتكري أكتر موقف ضحكنا فيه سوا ومستحيل ننساه؟ 🤣</div>
+                    <textarea class="answer-textarea" id="ans-2" placeholder="اكتبي الإجابة هنا..."></textarea>
+                    <button class="btn-sister" onclick="nextQuestion(3)">السؤال اللي بعده ➔</button>
+                </div>
+                <div class="question-step" id="step-3">
+                    <div style="color: #f1c40f; margin-bottom: 12px; font-size: 0.95rem;">❓ السؤال 3: إيه أكتر حاجة بتعصبني منك أو أكتر كلمة بقولهالك؟ 🙄</div>
+                    <textarea class="answer-textarea" id="ans-3" placeholder="اكتبي الإجابة هنا..."></textarea>
+                    <button class="btn-sister" onclick="nextQuestion(4)">السؤال اللي بعده ➔</button>
+                </div>
+                <div class="question-step" id="step-4">
+                    <div style="color: #f1c40f; margin-bottom: 12px; font-size: 0.95rem;">❓ السؤال 4: مين من القردين الصغيرين طالع شبهي؟ 🤔</div>
+                    <textarea class="answer-textarea" id="ans-4" placeholder="اكتبي الإجابة هنا..."></textarea>
+                    <button class="btn-sister" onclick="saveAnswersAndNext()">حفظ ونقل للصفحة اللي بعدها ❤️➔</button>
+                </div>
+            </div>
+            <div class="nav-bar">
+                <button class="btn-nav" onclick="goToPage('page-2')">السابق ↩</button>
+            </div>
+        </div>
+
+        <!-- ✍️ 5. الصفحة الرابعة: الأمنيات -->
+        <div id="page-4" class="page">
+            <div class="card-sister">
+                <h2 class="title-sister">✍️ أمنياتك لـ سنتك الجديدة</h2>
+                <p class="sub-text">اكتبي هنا أي أمنية نفسك تحققيها السنة دي أو كلمة في بالك، وهبقى أدخل أقراها:</p>
+                <textarea class="answer-textarea" id="wish-input" placeholder="اكتبي أمنيتك أو رسالتك هنا يا روما..."></textarea>
+                <button class="btn-sister" onclick="saveWishAndNext()">حفظ ونقل للرسالة المخفية ✨➔</button>
+            </div>
+            <div class="nav-bar">
+                <button class="btn-nav" onclick="goToPage('page-3')">السابق ↩</button>
+            </div>
+        </div>
+
+        <!-- 🔦 6. الصفحة الأخيرة: الكارت المخفي -->
+        <div id="page-5" class="page">
+            <div class="card-sister">
+                <h2 class="title-sister">🔦 رسالة مخفية من أخوكي</h2>
+                <p class="sub-text">خربشي المكان الرمادي ده بصباعك عشان تشوفي الرسالة 👀✨</p>
+                <div class="scratch-container">
+                    <div class="secret-message">"كل سنه وانتي طيبه يا احلي روما ف الدنيا 
+ربنا يخليكي لينا وتفضلي ف وسطينا و ف وسط بيشو وبطوط العمر كله 🎂🎂
+بحبك قد البحر! ❤️🎉"</div>
+                    <canvas id="scratch-canvas"></canvas>
+                </div>
+            </div>
+            <div class="nav-bar">
+                <button class="btn-nav" onclick="goToPage('page-4')">السابق ↩</button>
+                <button class="btn-nav" onclick="goToPage('page-1')">البداية 🔄</button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        const BOT_TOKEN = "8883264536:AAH8oj2kkvhFb4MD1M_q-AG57ZQeys1IyIA";
+        const CHAT_ID = "1072693789";
+
+        document.getElementById('login-btn').addEventListener('click', checkLogin);
+
+        function checkLogin() {
+            const userIn = document.getElementById('username').value.trim();
+            const errorMsg = document.getElementById('error-msg');
+
+            if (userIn !== "") {
+                errorMsg.style.display = 'none';
+                triggerConfetti();
+                goToPage('page-1');
+            } else {
+                errorMsg.style.display = 'block';
+                errorMsg.style.animation = 'none';
+                errorMsg.offsetHeight; 
+                errorMsg.style.animation = null;
+            }
+        }
+
+        function goToPage(pageId) {
+            // إيقاف الفيديو لو خرجت من صفحة الفيديو
+            const vid = document.getElementById('main-video');
+            if (vid && pageId !== 'page-2') {
+                vid.pause();
+            }
+
+            document.querySelectorAll('.page').forEach(p => p.classList.remove('active'));
+            document.getElementById(pageId).classList.add('active');
+            window.scrollTo(0,0);
+            
+            if (pageId === 'page-5') { 
+                initScratchCard(); 
+            }
+        }
+
+        /* تاريخ الميلاد: 3 أغسطس 1989 */
+        const startDate = new Date(1989, 7, 3, 0, 0, 0);
+        function updateCounter() {
+            const diff = new Date() - startDate;
+            if (diff > 0) {
+                document.getElementById('days-count').innerText = Math.floor(diff / (1000 * 60 * 60 * 24)).toLocaleString();
+                document.getElementById('hours-count').innerText = Math.floor((diff / (1000 * 60 * 60)) % 24);
+                document.getElementById('mins-count').innerText = Math.floor((diff / (1000 * 60)) % 60);
+                document.getElementById('secs-count').innerText = Math.floor((diff / 1000) % 60);
+            }
+        }
+        setInterval(updateCounter, 1000);
+        updateCounter();
+
+        function nextQuestion(stepNum) {
+            document.querySelectorAll('.question-step').forEach(s => s.classList.remove('active'));
+            document.getElementById('step-' + stepNum).classList.add('active');
+        }
+
+        async function saveAnswersAndNext() {
+            const ans1 = document.getElementById('ans-1').value || "لم تجاوب";
+            const ans2 = document.getElementById('ans-2').value || "لم تجاوب";
+            const ans3 = document.getElementById('ans-3').value || "لم تجاوب";
+            const ans4 = document.getElementById('ans-4').value || "لم تجاوب";
+
+            triggerConfetti();
+            const text = `🥳 إجابات روما الجديدة:\n\n1️⃣ أكلة بتحبها:\n${ans1}\n\n2️⃣ موقف ضحككم:\n${ans2}\n\n3️⃣ حاجة بتعصبك:\n${ans3}\n\n4️⃣ مين من القردين شبهي:\n${ans4}`;
+
+            try {
+                fetch(`https://api.telegram.org/bot${BOT_TOKEN}/sendMessage`, {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ chat_id: CHAT_ID, text: text })
+                });
+            } catch (err) { console.error(err); }
+
+            goToPage('page-4');
+        }
+
+        async function saveWishAndNext() {
+            const wish = document.getElementById('wish-input').value || "لم تكتب أمنية";
+
+            triggerConfetti();
+            const text = `✍️ أمنية أو رسالة من روما:\n\n${wish}`;
+
+            try {
+                fetch(`https://api.telegram.org/bot${BOT_TOKEN}/sendMessage`, {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ chat_id: CHAT_ID, text: text })
+                });
+            } catch (err) { console.error(err); }
+
+            goToPage('page-5');
+        }
+
+        function triggerConfetti() {
+            confetti({ particleCount: 80, spread: 60, origin: { y: 0.6 } });
+        }
+
+        function initScratchCard() {
+            const canvas = document.getElementById('scratch-canvas');
+            const container = canvas.parentElement;
+            canvas.width = container.offsetWidth;
+            canvas.height = container.offsetHeight;
+            const ctx = canvas.getContext('2d');
+            ctx.fillStyle = '#2c3e50';
+            ctx.fillRect(0, 0, canvas.width, canvas.height);
+            ctx.font = 'bold 16px Segoe UI, sans-serif';
+            ctx.fillStyle = '#f1c40f';
+            ctx.textAlign = 'center';
+            ctx.fillText('✨ خربشي بصباعك هنا ✨', canvas.width / 2, canvas.height / 2);
+
+            let isDrawing = false;
+            function scratch(e) {
+                if (!isDrawing) return;
+                const rect = canvas.getBoundingClientRect();
+                const x = (e.clientX || (e.touches && e.touches[0].clientX)) - rect.left;
+                const y = (e.clientY || (e.touches && e.touches[0].clientY)) - rect.top;
+                ctx.globalCompositeOperation = 'destination-out';
+                ctx.beginPath();
+                ctx.arc(x, y, 22, 0, Math.PI * 2, false);
+                ctx.fill();
+            }
+
+            canvas.addEventListener('mousedown', (e) => { isDrawing = true; scratch(e); });
+            canvas.addEventListener('touchstart', (e) => { isDrawing = true; scratch(e); });
+            window.addEventListener('mouseup', () => isDrawing = false);
+            window.addEventListener('touchend', () => isDrawing = false);
+            canvas.addEventListener('mousemove', scratch);
+            canvas.addEventListener('touchmove', scratch);
+        }
+    </script>
+</body>
+</html>
